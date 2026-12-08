@@ -1,5 +1,10 @@
+packages:
+  - .
+
+# 公開から24時間未満のパッケージは入れない (サプライチェーン対策)
+minimumReleaseAge: 1440
+
+# ビルドスクリプトの実行を許可するパッケージ
 allowBuilds:
   esbuild: true
   lightningcss: true
-packages:
-  - .
