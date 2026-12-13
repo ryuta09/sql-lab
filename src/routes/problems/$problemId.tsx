@@ -14,9 +14,9 @@ import {
   ArrowRightIcon,
   CheckIcon,
   Keys,
+  PlayIcon,
   buttonPrimary,
   buttonQuiet,
-  buttonSecondary,
   useModKey,
 } from '#/components/ui'
 import { problemNumber } from '#/lib/numbering'
@@ -200,6 +200,17 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
           ]}
           active={leftTab}
           onSelect={setLeftTab}
+          actions={
+            <button
+              type="button"
+              onClick={run}
+              className="inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-sm text-fg-2 transition-colors duration-150 ease-out hover:bg-raised hover:text-fg"
+            >
+              <PlayIcon />
+              実行
+              <Keys keys={[mod, '↵']} />
+            </button>
+          }
         >
           {leftTab === 'editor' ? (
             <SqlEditor value={sql} onChange={onChange} onRun={run} onSubmit={submit} schema={schema} fill />
@@ -253,10 +264,6 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
         <button type="button" onClick={submit} className={buttonPrimary}>
           答え合わせ
           <Keys keys={['⇧', mod, '↵']} />
-        </button>
-        <button type="button" onClick={run} className={buttonSecondary}>
-          実行
-          <Keys keys={[mod, '↵']} />
         </button>
         {problem.hint && (
           <button type="button" onClick={() => setModal('hint')} className={buttonQuiet}>
@@ -342,30 +349,36 @@ function Pane<T extends string>({
   tabs,
   active,
   onSelect,
+  actions,
   children,
 }: {
   tabs: [T, string][]
   active: T
   onSelect: (tab: T) => void
+  /** タブの並びの右端に置く操作 */
+  actions?: ReactNode
   children: ReactNode
 }) {
   return (
     <section className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-card">
-      <div role="tablist" className="flex shrink-0 gap-1 border-b border-line px-2">
-        {tabs.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={id === active}
-            onClick={() => onSelect(id)}
-            className={`-mb-px h-10 border-b-2 px-3 text-sm transition-colors duration-150 ease-out ${
-              id === active ? 'border-fg text-fg' : 'border-transparent text-fg-3 hover:text-fg'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex shrink-0 items-center gap-1 border-b border-line px-2">
+        <div role="tablist" className="flex gap-1">
+          {tabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={id === active}
+              onClick={() => onSelect(id)}
+              className={`-mb-px h-10 border-b-2 px-3 text-sm transition-colors duration-150 ease-out ${
+                id === active ? 'border-fg text-fg' : 'border-transparent text-fg-3 hover:text-fg'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {actions && <div className="ml-auto">{actions}</div>}
       </div>
       <div className="min-h-0 flex-1">{children}</div>
     </section>
