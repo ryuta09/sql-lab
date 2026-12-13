@@ -187,6 +187,9 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
                   <pre className="mt-1 overflow-auto font-mono text-sm whitespace-pre-wrap">
                     {problem.answerSql}
                   </pre>
+                  <div className="mt-3 border-t border-line pt-3">
+                    <Explanation text={problem.explanation} />
+                  </div>
                 </div>
               )}
             </div>
@@ -251,7 +254,7 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
           </button>
         </div>
 
-        <ResultPanel panel={panel} next={next} mod={mod} />
+        <ResultPanel panel={panel} next={next} mod={mod} explanation={problem.explanation} />
 
         <nav className="flex justify-between gap-4 border-t border-line pt-4 text-sm">
           {prev ? (
@@ -316,7 +319,26 @@ function ErrorBox({ message }: { message: string }) {
   )
 }
 
-function ResultPanel({ panel, next, mod }: { panel: Panel; next?: Problem; mod: string }) {
+function Explanation({ text }: { text: string }) {
+  return (
+    <div>
+      <p className="text-xs text-fg-3">解説</p>
+      <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap">{text}</p>
+    </div>
+  )
+}
+
+function ResultPanel({
+  panel,
+  next,
+  mod,
+  explanation,
+}: {
+  panel: Panel
+  next?: Problem
+  mod: string
+  explanation: string
+}) {
   switch (panel.kind) {
     case 'idle':
       return (
@@ -362,6 +384,9 @@ function ResultPanel({ panel, next, mod }: { panel: Panel; next?: Problem; mod: 
                   一覧へ戻る
                 </Link>
               )}
+            </div>
+            <div className="rounded-xl border border-line bg-card p-4">
+              <Explanation text={explanation} />
             </div>
             <Frame label="あなたの結果">
               <ResultTable result={o.user} />
