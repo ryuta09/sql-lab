@@ -1,5 +1,37 @@
+/* 和文: IBM Plex Sans JP / 等幅: IBM Plex Mono (どちらも同梱、外部通信なし) */
+@import '@fontsource/ibm-plex-sans-jp/400.css';
+@import '@fontsource/ibm-plex-sans-jp/500.css';
+@import '@fontsource/ibm-plex-sans-jp/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import 'tailwindcss';
 
-@import "tailwindcss";
+/*
+ * 色はグレーの階段1本 + アクセント1色。
+ * 画面の地は静かにして、色は「正解」「進み具合」「選択」だけに使う。
+ */
+@theme {
+  --font-sans: 'IBM Plex Sans JP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans JP', ui-monospace, monospace;
+
+  --color-sunken: #0f0f10; /* ヘッダー、コードの下地 */
+  --color-canvas: #141415; /* ページ */
+  --color-card: #19191b; /* カード、エディタ */
+  --color-raised: #232325; /* ホバー行、副ボタン */
+  --color-line: rgb(237 237 237 / 0.08); /* 罫線 */
+  --color-line-strong: rgb(237 237 237 / 0.14);
+
+  --color-fg: #ededed; /* 本文 */
+  --color-fg-2: #a1a1a6; /* 補足 */
+  --color-fg-3: #85858b; /* メタ情報 */
+
+  --color-accent: #57b98a; /* 正解・進み具合・選択 */
+  --color-accent-soft: rgb(87 185 138 / 0.12);
+  --color-danger: #e5484d;
+  --color-caution: #d9a85b;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 * {
   box-sizing: border-box;
@@ -13,5 +45,22 @@ body,
 
 body {
   margin: 0;
+  line-height: 1.6;
+  line-break: strict;
+  overflow-wrap: anywhere;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(87 185 138 / 0.3);
+}

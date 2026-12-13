@@ -1,10 +1,13 @@
 import { formatValue } from '#/lib/format'
 import type { QueryResult } from '#/lib/types'
 
+const isNumeric = (v: unknown) => typeof v === 'number' || typeof v === 'bigint'
+
+/** psql の出力のような、罫線の少ない等幅の表 */
 export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; maxRows?: number }) {
   if (result.columns.length === 0) {
     return (
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-fg-2">
         {result.command ?? '実行'} が完了しました
         {result.affectedRows !== undefined ? ` (${result.affectedRows} 行に影響)` : ''}。
         練習用のため、変更は自動で元に戻ります。
@@ -12,35 +15,48 @@ export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; ma
     )
   }
   const rows = result.rows.slice(0, maxRows)
+  // 列ごとに、値がすべて数値なら右寄せにする
+  const numericCols = result.columns.map((_, j) =>
+    rows.length > 0 && rows.every((r) => r[j] === null || isNumeric(r[j])),
+  )
   return (
-    <div className="overflow-auto rounded-lg border border-slate-700">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-slate-800 text-slate-300">
-          <tr>
-            {result.columns.map((c, i) => (
-              <th key={i} className="border-b border-slate-700 px-3 py-2 font-medium">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className="odd:bg-slate-900 even:bg-slate-900/60">
-              {row.map((v, j) => (
-                <td
+    <div>
+      <div className="max-h-[480px] overflow-auto">
+        <table className="w-full border-collapse font-mono text-[13px] tabular-nums">
+          <thead className="sticky top-0 bg-card">
+            <tr>
+              {result.columns.map((c, j) => (
+                <th
                   key={j}
-                  className={`border-b border-slate-800 px-3 py-1.5 font-mono ${v === null ? 'text-slate-500 italic' : ''}`}
+                  className={`border-b border-line-strong px-3 py-2 font-medium whitespace-nowrap text-fg-2 ${
+                    numericCols[j] ? 'text-right' : 'text-left'
+                  }`}
                 >
-                  {formatValue(v)}
-                </td>
+                  {c}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="bg-slate-800/60 px-3 py-1 text-xs text-slate-400">
-        {result.rows.length} 行{result.rows.length > maxRows ? ` (先頭 ${maxRows} 行を表示)` : ''}
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className="transition-colors duration-150 ease-out hover:bg-raised">
+                {row.map((v, j) => (
+                  <td
+                    key={j}
+                    className={`border-b border-line px-3 py-1.5 whitespace-nowrap ${
+                      numericCols[j] ? 'text-right' : ''
+                    } ${v === null ? 'text-fg-3' : ''}`}
+                  >
+                    {formatValue(v)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="px-3 pt-2 font-mono text-xs text-fg-3">
+        ({result.rows.length} 行{result.rows.length > maxRows ? `、先頭 ${maxRows} 行を表示` : ''})
       </p>
     </div>
   )
