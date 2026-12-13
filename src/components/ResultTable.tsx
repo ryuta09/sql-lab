@@ -3,8 +3,19 @@ import type { QueryResult } from '#/lib/types'
 
 const isNumeric = (v: unknown) => typeof v === 'number' || typeof v === 'bigint'
 
-/** psql の出力のような、罫線の少ない等幅の表 */
-export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; maxRows?: number }) {
+/**
+ * psql の出力のような、罫線の少ない等幅の表。
+ * fill を付けると親の高さいっぱいに広がり、はみ出た分は表の中でスクロールする
+ */
+export function ResultTable({
+  result,
+  maxRows = 200,
+  fill = false,
+}: {
+  result: QueryResult
+  maxRows?: number
+  fill?: boolean
+}) {
   if (result.columns.length === 0) {
     return (
       <p className="text-sm text-fg-2">
@@ -20,8 +31,8 @@ export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; ma
     rows.length > 0 && rows.every((r) => r[j] === null || isNumeric(r[j])),
   )
   return (
-    <div>
-      <div className="max-h-[480px] overflow-auto">
+    <div className={fill ? 'flex h-full min-h-0 flex-col' : ''}>
+      <div className={fill ? 'min-h-0 flex-1 overflow-auto' : 'max-h-[480px] overflow-auto'}>
         <table className="w-full border-collapse font-mono text-[13px] tabular-nums">
           <thead className="sticky top-0 bg-card">
             <tr>
