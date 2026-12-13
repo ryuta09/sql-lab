@@ -17,6 +17,8 @@ export type Problem = {
   /** true のとき、行の並び順も一致する必要がある */
   orderMatters: boolean
   hint?: string
+  /** 正解のSQLがなぜそうなるかの解説 (改行可)。正解後と解答例を開いたときに表示する */
+  explanation: string
 }
 
 export type Chapter = {
