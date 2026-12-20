@@ -104,10 +104,10 @@ export function compareResults(
   orderMatters: boolean,
 ): string | null {
   if (expected.columns.length !== actual.columns.length) {
-    return `列の数が違います (期待: ${expected.columns.length} 列 / あなたの結果: ${actual.columns.length} 列)。`
+    return `列の数が違います (正解: ${expected.columns.length} 列 / あなたの結果: ${actual.columns.length} 列)。`
   }
   if (expected.rows.length !== actual.rows.length) {
-    return `行の数が違います (期待: ${expected.rows.length} 行 / あなたの結果: ${actual.rows.length} 行)。`
+    return `行の数が違います (正解: ${expected.rows.length} 行 / あなたの結果: ${actual.rows.length} 行)。`
   }
   const exp = expected.rows.map(rowKey)
   const act = actual.rows.map(rowKey)

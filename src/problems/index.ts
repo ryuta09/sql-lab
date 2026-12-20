@@ -177,3 +177,8 @@ export function getAdjacentProblems(id: string) {
   const i = problems.findIndex((p) => p.id === id)
   return { prev: problems[i - 1], next: problems[i + 1] }
 }
+
+/** 問題の中心になるテーブル。正解SQLで最初に FROM に書かれたもの */
+export function mainTableName(problem: Problem) {
+  return problem.answerSql.match(/\bFROM\s+(\w+)/i)?.[1] ?? null
+}
