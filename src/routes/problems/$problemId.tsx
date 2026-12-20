@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { getAdjacentProblems, getProblem } from '#/problems'
+import { getAdjacentProblems, getProblem, mainTableName } from '#/problems'
 import { datasets } from '#/problems/datasets'
 import type { Problem } from '#/problems/types'
 import type { JudgeOutcome, QueryResult, RunOutcome, TableInfo } from '#/lib/types'
@@ -80,10 +80,10 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
       .then(async (engine) => {
         const info = await engine.describeTables(dataset)
         setTables(info)
-        if (info[0]) setActiveTable(info[0].name)
+        setActiveTable(mainTableName(problem))
       })
       .catch((e) => setEngineError(e instanceof Error ? e.message : String(e)))
-  }, [problem.id, dataset])
+  }, [problem, dataset])
 
   // 選んだテーブルの中身を、まだ取っていなければ取る
   useEffect(() => {

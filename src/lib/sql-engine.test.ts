@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { judge, runSql } from './sql-engine'
-import { problems } from '#/problems'
+import { describeTables, judge, runSql } from './sql-engine'
+import { mainTableName, problems } from '#/problems'
 import { datasets } from '#/problems/datasets'
 
 describe('problems', () => {
@@ -11,6 +11,12 @@ describe('problems', () => {
       if (r.status === 'correct') expect(r.expected.rows.length).toBeGreaterThan(0)
     })
   }
+  it('最初に開くテーブルが、どの問題でも実在する', async () => {
+    for (const p of problems) {
+      const tables = await describeTables(datasets[p.datasetId])
+      expect(tables.map((t) => t.name), p.id).toContain(mainTableName(p))
+    }
+  })
   it('問題IDが重複しない', () => {
     expect(new Set(problems.map((p) => p.id)).size).toBe(problems.length)
   })
