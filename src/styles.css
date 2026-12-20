@@ -43,6 +43,10 @@ body,
   min-height: 100%;
 }
 
+html {
+  color-scheme: dark; /* スクロールバーなどブラウザ標準の部品も暗くする */
+}
+
 body {
   margin: 0;
   line-height: 1.6;

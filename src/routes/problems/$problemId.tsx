@@ -54,7 +54,6 @@ type Panel =
   | { kind: 'error'; error: string }
   | { kind: 'judge'; outcome: JudgeOutcome }
 
-type LeftTab = 'editor' | 'expected'
 type RightTab = 'tables' | 'result'
 
 function ProblemWorkspace({ problem }: { problem: Problem }) {
@@ -69,11 +68,9 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
   const [tables, setTables] = useState<TableInfo[] | null>(null)
   const [engineError, setEngineError] = useState<string | null>(null)
   const [modal, setModal] = useState<'hint' | 'answer' | null>(null)
-  const [leftTab, setLeftTab] = useState<LeftTab>('editor')
   const [rightTab, setRightTab] = useState<RightTab>('tables')
-  // 想定結果 (解答例の SQL を実行した結果) と、テーブルの中身。どちらも最初に一度だけ取る
-  const [expected, setExpected] = useState<RunOutcome | null>(null)
   const [activeTable, setActiveTable] = useState<string | null>(null)
+  // テーブルの中身。開いたテーブルごとに一度だけ取る
   const [tableRows, setTableRows] = useState<Record<string, RunOutcome>>({})
   const busy = useRef(false)
 
@@ -81,16 +78,12 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
     setSql(loadDraft(problem.id) ?? '')
     loadEngine()
       .then(async (engine) => {
-        const [info, exp] = await Promise.all([
-          engine.describeTables(dataset),
-          engine.runSql(dataset, problem.answerSql),
-        ])
+        const info = await engine.describeTables(dataset)
         setTables(info)
-        setExpected(exp)
         if (info[0]) setActiveTable(info[0].name)
       })
       .catch((e) => setEngineError(e instanceof Error ? e.message : String(e)))
-  }, [problem.id, problem.answerSql, dataset])
+  }, [problem.id, dataset])
 
   // 選んだテーブルの中身を、まだ取っていなければ取る
   useEffect(() => {
@@ -194,12 +187,7 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
       {/* 中: 左にエディタ、右にテーブルと実行結果 */}
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-2">
         <Pane
-          tabs={[
-            ['editor', 'エディタ'],
-            ['expected', '想定結果'],
-          ]}
-          active={leftTab}
-          onSelect={setLeftTab}
+          header={<h2 className="px-3 text-sm">エディタ</h2>}
           actions={
             <button
               type="button"
@@ -212,20 +200,20 @@ function ProblemWorkspace({ problem }: { problem: Problem }) {
             </button>
           }
         >
-          {leftTab === 'editor' ? (
-            <SqlEditor value={sql} onChange={onChange} onRun={run} onSubmit={submit} schema={schema} fill />
-          ) : (
-            <Outcome outcome={expected} />
-          )}
+          <SqlEditor value={sql} onChange={onChange} onRun={run} onSubmit={submit} schema={schema} fill />
         </Pane>
 
         <Pane
-          tabs={[
-            ['tables', 'テーブル'],
-            ['result', '実行結果'],
-          ]}
-          active={rightTab}
-          onSelect={setRightTab}
+          header={
+            <Tabs
+              tabs={[
+                ['tables', 'テーブル'],
+                ['result', '実行結果'],
+              ]}
+              active={rightTab}
+              onSelect={setRightTab}
+            />
+          }
         >
           {rightTab === 'tables' ? (
             <div className="flex h-full min-h-0 flex-col">
@@ -344,44 +332,55 @@ function Modal({
   )
 }
 
-/** タブ付きの枠。中身は枠の高さいっぱいに広がる */
-function Pane<T extends string>({
-  tabs,
-  active,
-  onSelect,
+/** 見出しの行が付いた枠。中身は枠の高さいっぱいに広がる */
+function Pane({
+  header,
   actions,
   children,
 }: {
-  tabs: [T, string][]
-  active: T
-  onSelect: (tab: T) => void
-  /** タブの並びの右端に置く操作 */
+  /** 見出しの行の左端。文字かタブを置く */
+  header: ReactNode
+  /** 見出しの行の右端に置く操作 */
   actions?: ReactNode
   children: ReactNode
 }) {
   return (
     <section className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-card">
-      <div className="flex shrink-0 items-center gap-1 border-b border-line px-2">
-        <div role="tablist" className="flex gap-1">
-          {tabs.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={id === active}
-              onClick={() => onSelect(id)}
-              className={`-mb-px h-10 border-b-2 px-3 text-sm transition-colors duration-150 ease-out ${
-                id === active ? 'border-fg text-fg' : 'border-transparent text-fg-3 hover:text-fg'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+      <div className="flex min-h-10 shrink-0 items-center gap-1 border-b border-line px-2">
+        {header}
         {actions && <div className="ml-auto">{actions}</div>}
       </div>
       <div className="min-h-0 flex-1">{children}</div>
     </section>
+  )
+}
+
+function Tabs<T extends string>({
+  tabs,
+  active,
+  onSelect,
+}: {
+  tabs: [T, string][]
+  active: T
+  onSelect: (tab: T) => void
+}) {
+  return (
+    <div role="tablist" className="flex gap-1">
+      {tabs.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={id === active}
+          onClick={() => onSelect(id)}
+          className={`-mb-px h-10 border-b-2 px-3 text-sm transition-colors duration-150 ease-out ${
+            id === active ? 'border-fg text-fg' : 'border-transparent text-fg-3 hover:text-fg'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -445,15 +444,56 @@ function ResultPanel({ panel, next, explanation }: { panel: Panel; next?: Proble
                   <span className="h-2 w-2 rounded-full bg-caution" aria-hidden="true" />
                   不正解
                 </p>
-                <p className="mt-1 text-sm text-fg-2">{o.reason} 想定結果のタブと見比べてみてください。</p>
+                <p className="mt-1 text-sm text-fg-2">
+                  {o.reason}「正解の結果」と同じ表になるように SQL を直しましょう。
+                </p>
               </>
             )}
           </div>
-          <div className="min-h-0 flex-1">
-            <ResultTable result={o.user} fill />
-          </div>
+          {o.status === 'correct' ? (
+            <div className="min-h-0 flex-1">
+              <ResultTable result={o.user} fill />
+            </div>
+          ) : (
+            // エディタを見ながら直せるように、正解の結果もこの枠の中に並べる
+            <div className="flex min-h-0 flex-1 flex-col">
+              <LabeledResult
+                label="あなたの結果"
+                dotClass="bg-caution"
+                result={o.user}
+                className="shrink-0 lg:max-h-1/2"
+              />
+              <LabeledResult label="正解の結果" dotClass="bg-accent" result={o.expected} />
+            </div>
+          )}
         </div>
       )
     }
   }
+}
+
+/** 見出し付きの表。高さは行数に合わせ、入りきらないときだけ表の中でスクロールする */
+function LabeledResult({
+  label,
+  dotClass,
+  result,
+  className = '',
+}: {
+  label: string
+  /** 見出しの丸の色 */
+  dotClass: string
+  result: QueryResult
+  className?: string
+}) {
+  return (
+    <section className={`flex min-h-0 flex-col pb-2 ${className}`}>
+      <h3 className="flex shrink-0 items-center gap-2 bg-raised px-3 py-2 text-sm font-medium">
+        <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
+        {label}
+      </h3>
+      <div className="flex min-h-0 flex-col">
+        <ResultTable result={result} fill />
+      </div>
+    </section>
+  )
 }
