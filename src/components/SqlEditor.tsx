@@ -12,6 +12,8 @@ type Props = {
   onRun: () => void
   onSubmit: () => void
   schema?: Record<string, string[]>
+  /** 親の高さいっぱいに広げ、枠線は親に任せる */
+  fill?: boolean
 }
 
 /* 画面の色に合わせたエディタのテーマ。構文の色は控えめに、キーワードだけ少し立たせる */
@@ -60,7 +62,7 @@ const editorTheme = [
   ),
 ]
 
-export function SqlEditor({ value, onChange, onRun, onSubmit, schema }: Props) {
+export function SqlEditor({ value, onChange, onRun, onSubmit, schema, fill = false }: Props) {
   // キー操作のハンドラは最新の関数を呼ぶ
   const handlers = useRef({ onRun, onSubmit })
   handlers.current = { onRun, onSubmit }
@@ -85,11 +87,15 @@ export function SqlEditor({ value, onChange, onRun, onSubmit, schema }: Props) {
       value={value}
       onChange={onChange}
       extensions={extensions}
-      height="240px"
+      height={fill ? '100%' : '240px'}
       theme="none"
       autoFocus
       basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
-      className="overflow-hidden rounded-xl border border-line-strong focus-within:border-accent/60"
+      className={
+        fill
+          ? 'h-full overflow-hidden'
+          : 'overflow-hidden rounded-xl border border-line-strong focus-within:border-accent/60'
+      }
     />
   )
 }

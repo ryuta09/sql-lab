@@ -30,7 +30,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="min-h-screen bg-canvas font-sans text-fg antialiased">
         <header className="border-b border-line bg-sunken">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+          <div className="flex h-14 items-center justify-between px-6">
             <Link to="/" className="text-base font-medium">
               SQL ドリル
             </Link>

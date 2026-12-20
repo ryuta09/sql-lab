@@ -39,6 +39,12 @@ export const ArrowRightIcon = ({ className }: { className?: string }) => (
   </Icon>
 )
 
+export const PlayIcon = ({ className }: { className?: string }) => (
+  <Icon className={className}>
+    <path d="M5 3.5v9l7-4.5-7-4.5z" />
+  </Icon>
+)
+
 /** Mac なら ⌘、それ以外は Ctrl。サーバー描画では Ctrl */
 export function useModKey() {
   const [mod, setMod] = useState('Ctrl')
